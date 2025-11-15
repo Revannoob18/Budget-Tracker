@@ -20,6 +20,17 @@
 	const categorySummaryEl = document.getElementById('category-summary');
 	const filterToggle = document.getElementById('filter-toggle');
 	const filtersEl = document.querySelector('.filters');
+	// status message element for chart
+	let chartMsg = null;
+	if(chartCanvas){
+		const wrap = chartCanvas.parentNode || document.body;
+		chartMsg = document.createElement('div');
+		chartMsg.id = 'chart-msg';
+		chartMsg.style.fontSize = '13px';
+		chartMsg.style.color = 'var(--muted)';
+		chartMsg.style.marginTop = '8px';
+		wrap.appendChild(chartMsg);
+	}
 
 	yearEl.textContent = new Date().getFullYear();
 
@@ -110,28 +121,55 @@
 		});
 	}
 
-	function buildChart(){
-		if(typeof Chart === 'undefined') return; // Chart.js not loaded
-		const sums = {};
-		transactions.forEach(t => {
-			if(t.amount < 0){
-				const cat = t.category || 'Lainnya';
-				sums[cat] = (sums[cat] || 0) + Math.abs(t.amount);
-			}
+	function ensureChartReady(){
+		return new Promise((resolve, reject) => {
+			if(typeof Chart !== 'undefined') return resolve();
+			// try loading fallback CDN
+			const fallback = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+			const s = document.createElement('script');
+			s.src = fallback;
+			s.async = true;
+			s.onload = () => { console.info('Chart.js loaded from fallback CDN'); resolve(); };
+			s.onerror = () => { console.warn('Failed to load Chart.js fallback'); reject(new Error('Chart.js load failed')); };
+			document.head.appendChild(s);
 		});
-		const labels = Object.keys(sums);
-		const data = labels.map(l => sums[l]);
-		if(!chart){
-			chart = new Chart(chartCanvas.getContext('2d'), {
-				type: 'doughnut',
-				data: { labels, datasets: [{ data, backgroundColor: ['#4f46e5','#06b6d4','#f97316','#ef4444','#10b981'] }] },
-				options: { plugins:{legend:{position:'bottom'}}, maintainAspectRatio:false }
+	}
+
+	function buildChart(){
+		if(!chartCanvas) return;
+		if(chartMsg) chartMsg.textContent = 'Mengecek Chart.js...';
+		ensureChartReady().then(()=>{
+			if(chartMsg) chartMsg.textContent = '';
+			const sums = {};
+			transactions.forEach(t => {
+				if(t.amount < 0){
+					const cat = t.category || 'Lainnya';
+					sums[cat] = (sums[cat] || 0) + Math.abs(t.amount);
+				}
 			});
-		} else {
-			chart.data.labels = labels;
-			chart.data.datasets[0].data = data;
-			chart.update();
-		}
+			const labels = Object.keys(sums);
+			const data = labels.map(l => sums[l]);
+			if(labels.length === 0){
+				// nothing to show
+				if(chart){ chart.destroy(); chart = null; }
+				if(chartMsg) chartMsg.textContent = 'Tidak ada pengeluaran untuk ditampilkan.';
+				return;
+			}
+			if(!chart){
+				chart = new Chart(chartCanvas.getContext('2d'), {
+					type: 'doughnut',
+					data: { labels, datasets: [{ data, backgroundColor: ['#4f46e5','#06b6d4','#f97316','#ef4444','#10b981'] }] },
+					options: { plugins:{legend:{position:'bottom'}}, maintainAspectRatio:false }
+				});
+			} else {
+				chart.data.labels = labels;
+				chart.data.datasets[0].data = data;
+				chart.update();
+			}
+		}).catch(err=>{
+			console.warn('Chart not available:', err);
+			if(chartMsg) chartMsg.textContent = 'Chart tidak dapat dimuat (CDN diblokir atau tidak tersedia).';
+		});
 	}
 
 	function exportCSV(){
