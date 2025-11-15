@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Budget Tracker - Catatan Keuangan</title>
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<main class="app">
+		<header class="app-header">
+			<h1>Budget Tracker</h1>
+			<p class="subtitle">Catatan keuangan sederhana — bersih, responsif, dan aman</p>
+		</header>
+
+		<section class="summary">
+			<div class="card">
+				<div class="card-title">Saldo</div>
+				<div id="balance" class="amount">Rp 0</div>
+			</div>
+			<div class="card">
+				<div class="card-title">Pemasukan</div>
+				<div id="income" class="amount plus">Rp 0</div>
+			</div>
+			<div class="card">
+				<div class="card-title">Pengeluaran</div>
+				<div id="expense" class="amount minus">Rp 0</div>
+			</div>
+		</section>
+
+		<section class="controls">
+			<form id="transaction-form" class="form">
+				<input id="desc" type="text" placeholder="Deskripsi (cth: Gaji, Makan)" required />
+				<input id="amount" type="number" placeholder="Jumlah (positif = pemasukan, negatif = pengeluaran)" required />
+				<select id="category">
+					<option value="Lainnya">Kategori (pilih)</option>
+					<option value="Gaji">Gaji</option>
+					<option value="Makanan">Makanan</option>
+					<option value="Transport">Transport</option>
+					<option value="Hiburan">Hiburan</option>
+				</select>
+				<div class="form-row">
+					<select id="type">
+						<option value="auto">Otomatis (berdasarkan tanda + / -)</option>
+						<option value="income">Pemasukan</option>
+						<option value="expense">Pengeluaran</option>
+					</select>
+					<button id="submit-btn" type="submit" class="btn primary">Tambah</button>
+					<button id="cancel-edit" type="button" class="btn outline" style="display:none">Batal</button>
+				</div>
+			</form>
+
+			<button id="filter-toggle" class="btn outline mobile-only">Tampilkan Filter</button>
+			<div class="filters">
+				<button data-filter="all" class="btn outline active">Semua</button>
+				<button data-filter="income" class="btn outline">Pemasukan</button>
+				<button data-filter="expense" class="btn outline">Pengeluaran</button>
+				<button id="export-csv" class="btn outline">Ekspor CSV</button>
+				<button id="import-csv" class="btn outline">Impor CSV</button>
+				<input id="import-file" type="file" accept="text/csv" style="display:none" />
+				<button id="clear-all" class="btn danger">Hapus Semua</button>
+			</div>
+		</section>
+
+		<section class="transactions">
+			<h2>Daftar Transaksi</h2>
+			<ul id="list" class="list"></ul>
+		</section>
+
+		<section class="analytics">
+			<h2>Analisis</h2>
+			<div class="chart-wrap">
+				<canvas id="chart" width="400" height="220"></canvas>
+			</div>
+			<div id="category-summary" class="category-summary"></div>
+		</section>
+
+		<footer class="footer">&copy; <span id="year"></span> Budget Tracker — Lokal (data disimpan di browser)</footer>
+	</main>
+
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+	<script src="script.js"></script>
+</body>
+</html>
+
